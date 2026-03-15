@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id                  String   @id @default(cuid())
+  shopDomain          String   @unique
+  accessToken         String
+  whatsappPhoneId     String?
+  whatsappBusinessId  String?
+  whatsappAccessToken String?
+  isActive            Boolean  @default(true)
+  installedAt         DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  notificationConfigs NotificationConfig[]
+  messageTemplates    MessageTemplate[]
+  messageLogs         MessageLog[]
+  customers           Customer[]
+}
+
+model NotificationConfig {
+  id         String           @id @default(cuid())
+  shopId     String
+  shop       Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  eventType  String
+  isEnabled  Boolean          @default(false)
+  templateId String?
+  template   MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([shopId, eventType])
+}
+
+model MessageTemplate {
+  id                  String   @id @default(cuid())
+  shopId              String
+  shop                Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name                String
+  whatsappTemplateId  String?
+  language            String   @default("en_US")
+  category            String   @default("UTILITY")
+  headerText          String?
+  bodyText            String
+  footerText          String?
+  buttons             Json?
+  status              String   @default("PENDING")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  notificationConfigs NotificationConfig[]
+
+  @@unique([shopId, name])
+}
+
+model Customer {
+  id                String    @id @default(cuid())
+  shopId            String
+  shop              Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopifyCustomerId String
+  phone             String
+  optedIn           Boolean   @default(false)
+  optedInAt         DateTime?
+  optedOutAt        DateTime?
+  createdAt         DateTime  @default(now())
+
+  messageLogs MessageLog[]
+
+  @@unique([shopId, shopifyCustomerId])
+  @@index([shopId, phone])
+}
+
+model MessageLog {
+  id                String    @id @default(cuid())
+  shopId            String
+  shop              Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customerId        String
+  customer          Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  eventType         String
+  whatsappMessageId String?
+  templateName      String
+  status            String    @default("QUEUED")
+  errorMessage      String?
+  metadata          Json?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  readAt            DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([shopId, status])
+  @@index([shopId, createdAt])
+  @@index([whatsappMessageId])
+}

@@ -1,0 +1,32 @@
+name = "SY WhatsApp Notifications"
+client_id = ""
+application_url = "https://your-app-url.com"
+embedded = true
+
+[access_scopes]
+scopes = "read_orders,read_customers,read_products,read_fulfillments,read_checkouts"
+
+[auth]
+redirect_urls = ["https://your-app-url.com/auth/callback"]
+
+[webhooks]
+api_version = "2025-01"
+
+  [[webhooks.subscriptions]]
+  topics = ["orders/create", "orders/cancelled", "orders/updated"]
+  uri = "/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["fulfillments/create", "fulfillments/update"]
+  uri = "/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["refunds/create"]
+  uri = "/webhooks"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "/webhooks/gdpr"
+
+[pos]
+embedded = false

@@ -1,0 +1,48 @@
+{
+  "name": "sy-whatsapp-notifications",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:web": "vite --config web/vite.config.js",
+    "build": "vite build --config web/vite.config.js",
+    "start": "node server/index.js",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio",
+    "lint": "eslint . --ext .js,.jsx",
+    "worker": "node server/workers/messageWorker.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "@shopify/shopify-api": "^11.7.0",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "bullmq": "^5.34.8",
+    "compression": "^1.7.5",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "ioredis": "^5.4.2",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.2.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.20.0",
+    "prisma": "^6.4.1",
+    "vite": "^6.1.1"
+  },
+  "engines": {
+    "node": ">=20.10.0"
+  }
+}
